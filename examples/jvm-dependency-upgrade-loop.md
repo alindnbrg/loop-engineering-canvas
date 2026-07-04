@@ -26,7 +26,7 @@ Keep a JVM project's dependencies current without hand-migrating every breaking 
 
 ### [1] Goal
 
-Done = the upgraded project compiles and `mvn verify` is green (the full test suite passes). Deterministic, no judgment call, and everything else serves it. The recipe either gets the build to green or it doesn't … the goal is the compiler and the tests, not anyone's opinion. The build output is also the feedback the model refines against.
+Done = the upgraded project compiles and `mvn verify` is green (the full test suite passes). Deterministic, no judgment call, and everything else serves it. The recipe either gets the build to green or it doesn't … the goal is the compiler and the tests, not anyone's opinion. The build output is also the feedback the model refines against. Because that check is deterministic, a recipe proven green here can be trusted on the next module with no one re-reading the diff … the gate is what lets one recipe travel across the estate.
 
 ```python
 from dataclasses import dataclass
@@ -46,7 +46,7 @@ def gate() -> GateResult:
 
 ### [2] Problem
 
-Upgrading a framework or library (Spring Boot 2→3, a major Jackson bump) renames APIs and moves config across the whole codebase. Recurring, high-volume, mechanical … loop-worthy. Deciding *whether* to adopt a major version stays human; carrying out the migration is the loop's job.
+Upgrading a framework or library (Spring Boot 2→3, a major Jackson bump) renames APIs and moves config across the whole codebase … and the same bump recurs across dozens of modules and repos, each the same toil by hand. Recurring, high-volume, mechanical … loop-worthy. Authoring the migration once as a recipe, rather than hand-editing one module, is what pays back: the recipe lands everywhere the bump is needed. Deciding *whether* to adopt a major version stays human; carrying out the migration is the loop's job.
 
 ### [3] Trigger
 
