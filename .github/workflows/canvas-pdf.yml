@@ -1,0 +1,45 @@
+name: canvas pdf
+
+on:
+  push:
+    branches: [main]
+    paths: ['canvas/loop-engineering-canvas.svg']
+
+permissions:
+  contents: write
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install canvas fonts (Georgia, Arial)
+        run: |
+          echo ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true | sudo debconf-set-selections
+          sudo apt-get update -q
+          sudo apt-get install -yq ttf-mscorefonts-installer
+          sudo fc-cache -f
+
+      - name: Render PDF (A4 landscape, fonts embedded)
+        run: |
+          cat > canvas/print.html <<'EOF'
+          <!doctype html>
+          <style>
+            @page { size: 297mm 210mm; margin: 0; }
+            html, body { margin: 0; padding: 0; }
+            img { display: block; width: 297mm; height: 210mm; }
+          </style>
+          <img src="loop-engineering-canvas.svg">
+          EOF
+          google-chrome --headless --disable-gpu --no-sandbox --no-pdf-header-footer \
+            --print-to-pdf="canvas/loop-engineering-canvas.pdf" \
+            "file://$PWD/canvas/print.html"
+          rm canvas/print.html
+
+      - name: Commit regenerated PDF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add canvas/loop-engineering-canvas.pdf
+          git diff --cached --quiet || { git commit -m "Regenerate canvas PDF"; git push; }
