@@ -35,9 +35,9 @@
 
   <!-- ===== HEADER (outside the frame) ===== -->
   <text x="8" y="19" class="title">Loop Engineering Canvas</text>
-  <text x="8.5" y="24" class="flow">trigger &#8594; state &#8594; agent &#8594; effect &#8594; gate &#8594; control</text>
+  <text x="8.5" y="25.5" class="flow">trigger &#8594; state &#8594; agent &#8594; effect &#8594; gate &#8594; control</text>
   <!-- recur glyph: the sequence loops -->
-  <g>
+  <g transform="translate(0 1.5)">
     <path d="M 80.31 21.67 A 1.2 1.2 0 1 1 79.49 21.67" fill="none" stroke="#555550" stroke-width="0.35" stroke-linecap="round"/>
     <polygon points="80.19,21.41 79.62,22.02 79.36,21.32" fill="#555550"/>
   </g>
