@@ -18,26 +18,7 @@ Read it left to right, but it cycles. A **trigger** starts a run; the loop loads
 
 The whole loop fits on one page … enough to sketch it, challenge it, and find the gaps before you build. Position carries meaning: the **goal** sits at the center because everything serves it, **problem** frames the page from the top, **observability** records every run along the bottom. Read the canvas as a map; the definitions live in the table below.
 
-```text
-┌─────────────────────────────────────────────────────────────────────┐
-│ [2] PROBLEM   what recurring work justifies a loop, what stays human│
-├─────────────────────┬─────────────────────────┬─────────────────────┤
-│ [3] TRIGGER         │ [1] GOAL                │ [6] LIMITS          │
-│ how work enters,    │                         │ budget, max iters,  │
-│ unit of work        │ what "done" means       │ circuit breaker     │
-│                     │ as a check anyone       │                     │
-│ [4] ACTIONS         │ or anything can run     │ [7] CONTROL         │
-│ read/write/tools,   │                         │ retry, repair,      │
-│ scope, isolation    │ everything serves       │ escalate, stop, ship│
-│                     │ this                    │                     │
-│ [5] STATE           │                         │ [9] MODEL & PROMPT  │
-│ what persists       │                         │ the swappable       │
-│ between runs        │                         │ engine, chosen last │
-│                     │                         │                     │
-├─────────────────────┴─────────────────────────┴─────────────────────┤
-│ [8] OBSERVABILITY   trace, metrics, alerts to watch every run       │
-└─────────────────────────────────────────────────────────────────────┘
-```
+![Loop Engineering Canvas](canvas/loop-engineering-canvas.svg)
 
 ## The fields
 
