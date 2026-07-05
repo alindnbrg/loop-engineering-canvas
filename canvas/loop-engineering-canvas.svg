@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" font-family="Helvetica, Arial, sans-serif">
+  <style>
+    .frame  { fill:none; stroke:#111111; stroke-width:1.7; }
+    .rule   { stroke:#111111; stroke-width:0.3; }
+    .mbox   { fill:#ffffff; stroke:none; }
+    .icon   { fill:none; stroke:#111111; stroke-width:0.5; stroke-linecap:round; stroke-linejoin:round; }
+
+    .title  { font-family:Georgia,'Times New Roman',serif; font-weight:700; font-style:italic; font-size:8.2px; fill:#111111; }
+    .flow   { font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:3px; fill:#555550; }
+    .mlabel { font-family:Georgia,'Times New Roman',serif; font-weight:700; font-style:italic; font-size:3px; fill:#333333; }
+
+    .fnum   { font-family:Georgia,'Times New Roman',serif; font-weight:700; font-style:italic; font-size:5px; fill:#a39d90; }
+    .fname  { font-family:Georgia,'Times New Roman',serif; font-weight:700; font-style:italic; font-size:5px; fill:#111111; }
+    .fq     { font-size:2.7px; fill:#222222; }
+    .slabel { font-family:Georgia,'Times New Roman',serif; font-weight:700; font-size:2.1px; fill:#111111; letter-spacing:0.25px; }
+    .sitem  { font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:2.4px; fill:#50504b; }
+
+    .gnum   { font-family:Georgia,'Times New Roman',serif; font-weight:700; font-style:italic; font-size:7px; fill:#a39d90; }
+    .gname  { font-family:Georgia,'Times New Roman',serif; font-weight:700; font-style:italic; font-size:7px; fill:#111111; }
+    .gq     { font-size:3.2px; fill:#222222; }
+    .gsub   { font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:2.9px; fill:#6b6a62; }
+
+    .orbit  { fill:none; stroke:#d5cdb8; stroke-width:0.5; }
+    .ohalo  { fill:#f7f4ec; }
+    .olabel { font-family:Georgia,'Times New Roman',serif; font-weight:700; font-size:2.1px; fill:#aaa294; letter-spacing:0.25px; }
+    .oarrow { fill:#c9c1ac; }
+
+    .cc     { font-size:2.2px; fill:#444444; }
+    .cc a { fill:inherit; text-decoration:none; }
+    .badge  { fill:none; stroke:#111111; stroke-width:0.4; }
+    .badgetxt { font-weight:700; font-size:3px; fill:#111111; }
+  </style>
+
+  <rect x="0" y="0" width="297" height="210" fill="#f7f4ec"/>
+
+  <!-- ===== HEADER (outside the frame) ===== -->
+  <text x="8" y="19" class="title">Loop Engineering Canvas</text>
+  <text x="8.5" y="24" class="flow">trigger &#8594; state &#8594; agent &#8594; effect &#8594; gate &#8594; control</text>
+  <!-- recur glyph: the sequence loops -->
+  <g>
+    <path d="M 80.31 21.67 A 1.2 1.2 0 1 1 79.49 21.67" fill="none" stroke="#555550" stroke-width="0.35" stroke-linecap="round"/>
+    <polygon points="80.19,21.41 79.62,22.02 79.36,21.32" fill="#555550"/>
+  </g>
+
+  <rect class="mbox" x="125" y="8" width="66" height="19"/>
+  <text x="127.5" y="13" class="mlabel">Designed for / Loop:</text>
+  <rect class="mbox" x="194" y="8" width="51" height="19"/>
+  <text x="196.5" y="13" class="mlabel">Designed by:</text>
+  <rect class="mbox" x="248" y="8" width="43" height="9"/>
+  <text x="250.5" y="12.7" class="mlabel">On:</text>
+  <rect class="mbox" x="248" y="18" width="43" height="9"/>
+  <text x="250.5" y="22.7" class="mlabel">Iteration:</text>
+
+  <!-- ===== HEAVY FRAME around the grid ===== -->
+  <rect class="frame" x="6" y="32" width="285" height="154"/>
+
+  <!-- ===== GRID DIVIDERS ===== -->
+  <line class="rule" x1="6"  y1="58"  x2="291" y2="58"/>
+  <line class="rule" x1="6"  y1="162" x2="291" y2="162"/>
+  <line class="rule" x1="96" y1="58"  x2="96"  y2="162"/>
+  <line class="rule" x1="201" y1="58" x2="201" y2="162"/>
+  <line class="rule" x1="6"  y1="92.667"  x2="96"  y2="92.667"/>
+  <line class="rule" x1="6"  y1="127.333" x2="96"  y2="127.333"/>
+  <line class="rule" x1="201" y1="92.667"  x2="291" y2="92.667"/>
+  <line class="rule" x1="201" y1="127.333" x2="291" y2="127.333"/>
+
+  <!-- ===== [2] PROBLEM (top band) ===== -->
+  <text x="9.5" y="39.5"><tspan class="fnum">[2] </tspan><tspan class="fname">Problem</tspan></text>
+  <text x="9.5" y="45" class="fq">What recurring work justifies a loop, and what stays human-owned?</text>
+  <text x="9.5" y="50"><tspan class="slabel">WEIGH THE CLASS, NOT THE CASE  </tspan><tspan class="sitem">many occurrences &#183; each costly by hand &#183; too varied for a fixed tool, too repetitive for a human &#183; else just write a script</tspan></text>
+  <!-- icon: repeated sheets -->
+  <g class="icon" transform="translate(281,44.5)">
+    <rect x="-3.6" y="-3.6" width="5.2" height="6.4"/>
+    <rect x="-1.6" y="-1.9" width="5.2" height="6.4" fill="#f7f4ec"/>
+  </g>
+
+  <!-- ===== [3] TRIGGER ===== -->
+  <text x="9.5" y="64.5"><tspan class="fnum">[3] </tspan><tspan class="fname">Trigger</tspan></text>
+  <text x="9.5" y="69.5" class="fq">How does work enter, and what is one unit of work?</text>
+  <text x="9.5" y="75"><tspan class="slabel">SOURCES  </tspan><tspan class="sitem">schedule &#183; event &#183; queue &#183; manual &#183; watcher</tspan></text>
+  <text x="9.5" y="79"><tspan class="slabel">CONCURRENCY  </tspan><tspan class="sitem">single-flight &#183; per-item lock &#183; parallel</tspan></text>
+  <!-- icon: bolt -->
+  <g transform="translate(88.5,64)">
+    <polygon points="1.1,-4 -2.2,0.6 -0.1,0.6 -1.1,4 2.2,-1 0.1,-1" fill="#111111"/>
+  </g>
+
+  <!-- ===== [4] ACTIONS ===== -->
+  <text x="9.5" y="99.167"><tspan class="fnum">[4] </tspan><tspan class="fname">Actions</tspan></text>
+  <text x="9.5" y="104.2" class="fq"><tspan x="9.5">What may the agent read, write, call, and</tspan><tspan x="9.5" dy="3.3">decide alone, and where does it run?</tspan></text>
+  <text x="9.5" y="115"><tspan class="slabel">SCOPE  </tspan><tspan class="sitem">read/write &#183; allowed &amp; forbidden tools &#183; network</tspan></text>
+  <text x="9.5" y="119"><tspan class="slabel">AUTHORITY  </tspan><tspan class="sitem">draft &#8594; comment &#8594; PR &#8594; merge &#8594; deploy</tspan></text>
+  <text x="9.5" y="123"><tspan class="slabel">ISOLATION  </tspan><tspan class="sitem">sandbox &#183; rollback</tspan></text>
+  <!-- icon: wrench -->
+  <g class="icon" transform="translate(87.8,98)">
+    <circle cx="-0.9" cy="-0.9" r="1.9" stroke-dasharray="9 2.9" transform="rotate(-90 -0.9 -0.9)"/>
+    <line x1="0.5" y1="0.5" x2="2.9" y2="2.9" stroke-width="1.3"/>
+  </g>
+
+  <!-- ===== [5] STATE ===== -->
+  <text x="9.5" y="133.833"><tspan class="fnum">[5] </tspan><tspan class="fname">State</tspan></text>
+  <text x="9.5" y="138.8" class="fq">What persists between runs, and who may write it?</text>
+  <text x="9.5" y="144"><tspan class="slabel">HOLDS  </tspan><tspan class="sitem">cursor &#183; run/work memory &#183; failure memory</tspan></text>
+  <text x="9.5" y="147.5" class="sitem">&#183; human decisions &#183; audit log</text>
+  <text x="9.5" y="152"><tspan class="slabel">WRITE RULES  </tspan><tspan class="sitem">append-only &#183; agent-writable &#183; system-only</tspan></text>
+  <!-- icon: database -->
+  <g class="icon" transform="translate(88.5,133.5)">
+    <ellipse cx="0" cy="-2.2" rx="2.6" ry="1"/>
+    <path d="M -2.6 -2.2 L -2.6 2.2 A 2.6 1 0 0 0 2.6 2.2 L 2.6 -2.2"/>
+    <path d="M -2.6 0 A 2.6 1 0 0 0 2.6 0"/>
+  </g>
+
+  <!-- ===== [1] GOAL (center) ===== -->
+  <text x="100.5" y="65.5"><tspan class="gnum">[1] </tspan><tspan class="gname">Goal</tspan></text>
+  <text x="100.5" y="72.5" class="gq"><tspan x="100.5">What outcome does the whole loop exist to produce,</tspan><tspan x="100.5" dy="4.2">and how is done checked?</tspan></text>
+  <text x="100.5" y="84" class="gsub"><tspan x="100.5">Write it as a check something other than you can run.</tspan><tspan x="100.5" dy="3.8">Everything serves this &#8230; define it first.</tspan></text>
+  <text x="100.5" y="95.5" class="sitem">The check also bounds reuse: trusted on an unseen case only as far as it verifies.</text>
+  <!-- the run orbits the goal -->
+  <g>
+    <circle class="orbit" cx="148.5" cy="127" r="24"/>
+    <polygon class="oarrow" points="171.55,125.7 173.45,125.7 172.5,128.2"/>
+    <polygon class="oarrow" points="123.55,128.3 125.45,128.3 124.5,125.8"/>
+    <rect class="ohalo" x="142.2" y="101.3" width="12.6" height="3.4"/>
+    <text class="olabel" x="148.5" y="103.8" text-anchor="middle">TRIGGER</text>
+    <rect class="ohalo" x="164.4" y="113.3" width="9.8" height="3.4"/>
+    <text class="olabel" x="169.3" y="115.8" text-anchor="middle">STATE</text>
+    <rect class="ohalo" x="164.3" y="137.3" width="10" height="3.4"/>
+    <text class="olabel" x="169.3" y="139.8" text-anchor="middle">AGENT</text>
+    <rect class="ohalo" x="142.9" y="149.3" width="11.2" height="3.4"/>
+    <text class="olabel" x="148.5" y="151.8" text-anchor="middle">EFFECT</text>
+    <rect class="ohalo" x="123.6" y="137.3" width="8.2" height="3.4"/>
+    <text class="olabel" x="127.7" y="139.8" text-anchor="middle">GATE</text>
+    <rect class="ohalo" x="121.4" y="113.3" width="12.6" height="3.4"/>
+    <text class="olabel" x="127.7" y="115.8" text-anchor="middle">CONTROL</text>
+  </g>
+  <!-- icon: target -->
+  <g class="icon" transform="translate(193,65)">
+    <circle cx="0" cy="0" r="3.3"/>
+    <circle cx="0" cy="0" r="2"/>
+    <circle cx="0" cy="0" r="0.7" fill="#111111"/>
+  </g>
+
+  <!-- ===== [6] LIMITS ===== -->
+  <text x="204.5" y="64.5"><tspan class="fnum">[6] </tspan><tspan class="fname">Limits</tspan></text>
+  <text x="204.5" y="69.5" class="fq">When must the loop stop, no matter what it thinks?</text>
+  <text x="204.5" y="75"><tspan class="slabel">HARD STOPS  </tspan><tspan class="sitem">cost budget / run &amp; day &#183; max iterations</tspan></text>
+  <text x="204.5" y="79" class="sitem">&#183; token-velocity breaker &#183; no-progress detection</text>
+  <!-- icon: stop octagon -->
+  <g class="icon" transform="translate(284,63.5)">
+    <polygon points="1.3,-3.14 3.14,-1.3 3.14,1.3 1.3,3.14 -1.3,3.14 -3.14,1.3 -3.14,-1.3 -1.3,-3.14"/>
+    <line x1="-1.5" y1="0" x2="1.5" y2="0" stroke-width="0.9"/>
+  </g>
+
+  <!-- ===== [7] CONTROL ===== -->
+  <text x="204.5" y="99.167"><tspan class="fnum">[7] </tspan><tspan class="fname">Control</tspan></text>
+  <text x="204.5" y="104.2" class="fq">After each result, which move is allowed?</text>
+  <text x="204.5" y="110"><tspan class="slabel">MOVES  </tspan><tspan class="sitem">continue &#183; retry &#183; repair &#183; escalate &#183; pause</tspan></text>
+  <text x="204.5" y="113.5" class="sitem">&#183; stop done &#183; stop failed &#183; roll back &#183; ship</text>
+  <!-- icon: decision fork -->
+  <g class="icon" transform="translate(284,98.5)">
+    <path d="M -3.2 0 H -0.4 M -0.4 0 L 2.4 -2.1 M -0.4 0 L 2.4 2.1"/>
+    <path d="M 2.4 -2.1 L 1.3 -1.95 M 2.4 -2.1 L 1.95 -1.05 M 2.4 2.1 L 1.3 1.95 M 2.4 2.1 L 1.95 1.05"/>
+    <circle cx="-3.2" cy="0" r="0.7" fill="#111111"/>
+  </g>
+
+  <!-- ===== [9] MODEL &amp; PROMPT ===== -->
+  <text x="204.5" y="133.833"><tspan class="fnum">[9] </tspan><tspan class="fname">Model &amp; Prompt</tspan></text>
+  <text x="204.5" y="138.8" class="fq">Which model and prompt run inside everything above?</text>
+  <text x="204.5" y="144"><tspan class="slabel">CHOOSE LAST  </tspan><tspan class="sitem">the swappable engine, expect to change it</tspan></text>
+  <text x="204.5" y="149"><tspan class="slabel">SWAP  </tspan><tspan class="sitem">model &amp; tier &#183; prompt &#183; single vs multi-agent</tspan></text>
+  <text x="204.5" y="152.5" class="sitem">&#183; tools &#183; inner reasoning loop</text>
+  <!-- icon: chip -->
+  <g class="icon" transform="translate(284,133.5)">
+    <rect x="-2.2" y="-2.2" width="4.4" height="4.4"/>
+    <rect x="-1" y="-1" width="2" height="2"/>
+    <path d="M -1.4 -2.2 V -3.3 M 0 -2.2 V -3.3 M 1.4 -2.2 V -3.3 M -1.4 2.2 V 3.3 M 0 2.2 V 3.3 M 1.4 2.2 V 3.3 M -2.2 -1.4 H -3.3 M -2.2 0 H -3.3 M -2.2 1.4 H -3.3 M 2.2 -1.4 H 3.3 M 2.2 0 H 3.3 M 2.2 1.4 H 3.3"/>
+  </g>
+
+  <!-- ===== [8] OBSERVABILITY (bottom band) ===== -->
+  <text x="9.5" y="169.5"><tspan class="fnum">[8] </tspan><tspan class="fname">Observability</tspan></text>
+  <text x="9.5" y="175" class="fq">Can you reconstruct any run after the fact?</text>
+  <text x="9.5" y="180"><tspan class="slabel">TRACE  </tspan><tspan class="sitem">trigger &#183; unit of work &#183; tools called &#183; things touched &#183; gate results &#183; control decisions &#183; cost &#183; approvals &#183; final status</tspan></text>
+  <text x="9.5" y="184"><tspan class="slabel">METRICS  </tspan><tspan class="sitem">success rate &#183; retries &#183; escalations &#183; cost per run   </tspan><tspan class="slabel">ALERTS  </tspan><tspan class="sitem">repeated failure &#183; budget exceeded &#183; policy violation</tspan></text>
+  <!-- icon: eye -->
+  <g class="icon" transform="translate(281,169)">
+    <path d="M -3.4 0 Q 0 -2.7 3.4 0 Q 0 2.7 -3.4 0 Z"/>
+    <circle cx="0" cy="0" r="1.05"/>
+    <circle cx="0" cy="0" r="0.4" fill="#111111"/>
+  </g>
+
+  <!-- ===== FOOTER (outside the frame) ===== -->
+  <text x="8" y="197" class="cc"><a href="https://github.com/alindnbrg/loop-engineering-canvas">github.com/alindnbrg/loop-engineering-canvas</a></text>
+
+  <text x="271" y="193.6" text-anchor="end" class="cc">Loop Engineering Canvas by Andr&#233; Lindenberg is licensed under a</text>
+  <text x="271" y="197" text-anchor="end" class="cc">Creative Commons Attribution 4.0 International License.</text>
+  <text x="271" y="200.4" text-anchor="end" class="cc">To view a copy of this license, visit <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></text>
+
+  <!-- CC BY badges -->
+  <circle class="badge" cx="279" cy="197" r="3.4"/>
+  <text x="279" y="198.1" text-anchor="middle" class="badgetxt">CC</text>
+  <circle class="badge" cx="287" cy="197" r="3.4"/>
+  <circle cx="287" cy="195.4" r="0.9" fill="#111111"/>
+  <path d="M 284.9 199.2 a 2.1 2.1 0 0 1 4.2 0 z" fill="#111111"/>
+</svg>
