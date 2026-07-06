@@ -4,7 +4,7 @@ A template to think through what an agentic loop needs before you build it. It d
 
 ## The idea
 
-Stop using the agent to solve the problem; build the system that solves it … the thing that builds the thing. Build it once and it handles every occurrence of that problem, not just today's: translate one COBOL program and you have a translation, build the loop and you can translate the estate. The payoff is the whole class, not the single case. At the heart is the **goal**: a definition of done that something other than you can check. Everything else … when it runs, what it may touch, when it stops … exists to hit that goal reliably. The goal also sets how far the loop reaches: it can be trusted on the next case only as far as the check can verify it, so a broad problem needs a broad goal. The model and prompt are the last, most swappable part: the engine you drop in once the harness around it holds.
+Stop using the agent to solve the problem; build the system that solves it … the thing that builds the thing. Build it once and it handles every occurrence of that problem, not just today's: translate one COBOL program and you have a translation; build the loop and you have a translator … one whose reach across the estate is bounded by its equivalence check, and building that check (characterization tests, differential runs) is the hard part. The payoff is the whole class, not the single case. At the heart is the **goal**: a definition of done that something other than you can check. Everything else … when it runs, what it may touch, when it stops … exists to hit that goal reliably. The goal also sets how far the loop reaches: it can be trusted on the next case only as far as the check can verify it, so a broad problem needs a broad goal. The model and prompt are the last, most swappable part: the engine you drop in once the harness around it holds.
 
 ```text
 trigger ─▶ state ─▶ agent ─▶ effect ─▶ gate ─▶ control ─┐
@@ -42,3 +42,4 @@ Each field, the question it answers, and what to watch for. Work them in numbere
 - [salesforce incident ticket loop](examples/salesforce-incident-ticket-loop.md) ≫ runbooks mitigate the incident; the model only picks the next one.
 - [vulnerability discovery loop](examples/vulnerability-discovery-loop.md) ≫ a sandbox compiles and runs the proof; the model only proposes the bug.
 - [test factory loop](examples/test-factory-loop.md) ≫ the mutation engine defines the work and verifies the kill; the model only drafts the test.
+- [cobol migration loop](examples/cobol-migration-loop.md) ≫ a characterization-replay harness proves equivalence; the model only writes the Java.
