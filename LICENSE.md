@@ -38,7 +38,7 @@ When reusing content from this repository, please provide attribution to the rep
 Example attribution:
 
 ```text
-Based on material from the loop-engineering-canvas repository by André Christ.
+Based on material from the loop-engineering-canvas repository by André Lindenberg.
 Licensed under CC BY 4.0.
 ```
 
