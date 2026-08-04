@@ -28,7 +28,7 @@ This mirrors how production incident loops are built: *investigate-and-recommend
 
 ### [1] Goal
 
-Done = the service's SLO/health signal is back green **and** the Case is documented (root cause + actions in the Activity feed) and closed. Deterministic, no judgment call … the SLO is the source of truth, not the model's hunch that it "looks fixed". Verifying mitigation against the health signal is what separates a real resolution from a hopeful one, and it is what the loop checks after every runbook.
+Done = the service's SLO/health signal is back green **and** the Case is documented (root cause + actions in the Activity feed) and closed. Deterministic, no judgment call … the SLO is the source of truth, not the model's hunch that it "looks fixed". The signal comes from the monitoring system, which the loop can read but not write or silence, so the only way to a green gate is a service that is actually green. Verifying mitigation against the health signal is what separates a real resolution from a hopeful one, and it is what the loop checks after every runbook. Green also means only *mitigated*: whether the incident points at something that shouldn't be able to happen again is a human's call, carried by the escalation and the documented timeline, not by the gate.
 
 ```python
 from dataclasses import dataclass
@@ -53,7 +53,7 @@ Business-critical systems must run 24/7, and incidents arrive as Cases at all ho
 
 ### [3] Trigger
 
-An alert (CloudWatch, Datadog, PagerDuty, …) opens or routes to a Salesforce incident Case; a human approval decision re-enters the same Case as a new run. One unit of work = one Case. A per-service lock so two runbooks don't fight the same system; unrelated Cases run in parallel.
+An alert (CloudWatch, Datadog, PagerDuty, …) opens or routes to a Salesforce incident Case; a human approval decision re-enters the same Case as a new run. One unit of work = one Case. A per-service lock so two runbooks don't fight the same system; unrelated Cases run in parallel. Parallelism has a hard human ceiling here that compute doesn't set: every risky step and every escalation lands on one on-call rota, so the loop's real capacity is what that rota can absorb … which is why the escalation-budget alert in [8] pages, and why the confidence threshold in [6] is tuned against on-call load rather than resolve rate alone.
 
 ```python
 # Unit of work = one incident Case. An alert opens/routes it; one in-flight
@@ -65,7 +65,7 @@ def on_case(case) -> dict:
 
 ### [4] Actions
 
-The loop reads the Case over the Salesforce **MCP** server (`soql_query`) and writes findings back to the Activity feed (`create_sobject_record`) … the actual AWS-DevOps-Agent-to-Agentforce pattern. Remediation runs through approved **runbooks**, never ad-hoc shell. Permissions are scoped per step, the way production AI-SRE does it: read-only diagnostics auto, a pod restart notifies, a DB failover or rollback needs explicit human approval. RBAC/IAM bounds the blast radius to the affected service (AWS calls this an Agent Space), and the kill switch lives at the orchestration layer, not in the prompt.
+The loop reads the Case over the Salesforce **MCP** server (`soql_query`) and writes findings back to the Activity feed (`create_sobject_record`) … the actual AWS-DevOps-Agent-to-Agentforce pattern. Remediation runs through approved **runbooks**, never ad-hoc shell. Permissions are scoped per step, the way production AI-SRE does it: read-only diagnostics auto, a pod restart notifies, a DB failover or rollback needs explicit human approval. RBAC/IAM bounds the blast radius to the affected service (AWS calls this an Agent Space), and the kill switch lives at the orchestration layer, not in the prompt. That placement is the whole safety argument at 3am: a runbook allowlist and a risk gate in the system prompt are rules a confident run works around, while an unscoped credential simply isn't there to use. So the approval requirement on `RISKY`, the RBAC scope, and the kill switch are all things the run cannot reach, and the model's contribution stays a *proposal* … a runbook id checked against the library before anything executes.
 
 ```python
 # Read the case over Salesforce MCP; remediate only through approved runbooks.
@@ -90,6 +90,8 @@ def run_runbook(case, runbook, params):
 
 The Salesforce Case is the system of record … its Activity feed is the append-only timeline. The CMDB / Service Graph supplies topology (what depends on what) for correlation. Locally: which runbooks were tried and their outcome (failure memory, so a known-useless step isn't repeated), and the runbook library itself is reusable memory across incidents.
 
+What none of those hold is the on-call rota's tribal knowledge … the service quirks, the fix that has always been done by hand, the reason last quarter's outage was different. Until it exists as a runbook the loop can select, it isn't state: every incident that turns on it escalates, which is exactly the backlog [7] hands back to the runbook library.
+
 ```python
 class Incident:
     def __init__(self, case_id, service, mcp):
@@ -109,6 +111,8 @@ The hard stops, designed in before the incident storm:
 - **confidence + max steps** ≫ act only above a confidence threshold; cap remediation attempts, then escalate.
 - **kill switch** ≫ enforced at the orchestration / RBAC layer, not by asking the model nicely.
 
+The SLA clock and the step counter are the harness's, not the run's: a plan cannot request a sixth step or argue that this incident deserves more time.
+
 ```python
 SLA_SECONDS = {"P1": 900, "P2": 3600}    # mitigate within SLA or page a human
 CONFIDENCE  = 0.7                         # act only above this; else escalate
@@ -122,6 +126,8 @@ def no_progress(prev, detail): return prev is not None and prev == detail
 ### [7] Control
 
 After each runbook + SLO check (Progressive Authorization, the way Google SRE frames it): a low-risk step runs automatically; a risky step is proposed and waits for human approval; SLO green and held → document and close the Case; no-progress or capped or SLA-breaching → escalate and page with the full timeline. Never execute a risky action without approval; never close without the SLO green.
+
+Every step carries what the last one changed … the SLO detail and the `tried` map … so a repeat pick has to argue against evidence the loop already holds, and `no_progress` stops the run outright when a step leaves the breach exactly as it was. And when escalations cluster on one incident class, the fix is a new runbook in the library, not a longer prompt: what the loop keeps escalating is the backlog for the runbook library.
 
 ```python
 def handle(incident, case, runbooks, now) -> str:   # SLA, CONFIDENCE, MAX_STEPS from [6]
@@ -149,7 +155,7 @@ def handle(incident, case, runbooks, now) -> str:   # SLA, CONFIDENCE, MAX_STEPS
 
 ### [8] Observability
 
-Per Case: the runbooks run and **why** (and which options were rejected … Google's transparency-over-black-box principle), telemetry snapshots, SLO results, decisions, time-to-mitigate, approvals, escalation. Metrics: auto-resolve rate, MTTR, SLA compliance, escalation rate, steps per incident. Alerts: a service failing repeatedly, SLA budget exceeded, any action attempted outside RBAC scope.
+Per Case: the runbooks run and **why** (and which options were rejected … Google's transparency-over-black-box principle), telemetry snapshots, SLO results, decisions, time-to-mitigate, approvals, escalation. Metrics: auto-resolve rate, MTTR, SLA compliance, escalation rate, steps per incident. Watch the gate too, because this one erodes quietly: an SLO threshold loosened after a noisy quarter lifts the auto-resolve rate without a single service improving. So track reopen rate within 24h and repeat incidents per service beside it … cases closed green that come back are the signal that the check, not the loop, moved. Alerts: a service failing repeatedly, SLA budget exceeded, any action attempted outside RBAC scope, reopen rate rising while auto-resolve climbs.
 
 ```python
 import logging, collections
@@ -176,6 +182,8 @@ def check_alerts():
 ### [9] Model & Prompt
 
 The model never runs commands and never writes to Salesforce directly. It investigates … reads the Case and the telemetry … and picks the next runbook from the approved library, with a confidence and a one-line rationale. Wire it behind one adapter, force JSON, validate it, and check the chosen runbook actually exists before acting on it. The runbooks, the SLO check, and RBAC are the source of truth, so a single mid-tier model is plenty; swap it without touching the rest of the canvas.
+
+A stronger model raises what fraction of incidents get a confident, correct runbook pick, and little else on this canvas. The approval gate on risky actions, the RBAC scope, and the SLA clock encode what the business will tolerate on a critical service … not a capability gap … so they survive every upgrade. The one thing worth re-tuning after a swap is `CONFIDENCE`, since it was calibrated against a particular model's calibration.
 
 ```python
 import json

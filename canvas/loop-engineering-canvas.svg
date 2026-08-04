@@ -79,6 +79,7 @@
   <text x="9.5" y="69.5" class="fq">How does work enter, and what is one unit of work?</text>
   <text x="9.5" y="75"><tspan class="slabel">SOURCES  </tspan><tspan class="sitem">schedule &#183; event &#183; queue &#183; manual &#183; watcher</tspan></text>
   <text x="9.5" y="79"><tspan class="slabel">CONCURRENCY  </tspan><tspan class="sitem">single-flight &#183; per-item lock &#183; parallel</tspan></text>
+  <text x="9.5" y="84"><tspan class="slabel">CEILING  </tspan><tspan class="sitem">the cost of checking one finished run, not compute</tspan></text>
   <!-- icon: bolt -->
   <g transform="translate(88.5,64)">
     <polygon points="1.1,-4 -2.2,0.6 -0.1,0.6 -1.1,4 2.2,-1 0.1,-1" fill="#111111"/>
@@ -87,9 +88,10 @@
   <!-- ===== [4] ACTIONS ===== -->
   <text x="9.5" y="99.167"><tspan class="fnum">[4] </tspan><tspan class="fname">Actions</tspan></text>
   <text x="9.5" y="104.2" class="fq"><tspan x="9.5">What may the agent read, write, call, and</tspan><tspan x="9.5" dy="3.3">decide alone, and where does it run?</tspan></text>
-  <text x="9.5" y="115"><tspan class="slabel">SCOPE  </tspan><tspan class="sitem">read/write &#183; allowed &amp; forbidden tools &#183; network</tspan></text>
-  <text x="9.5" y="119"><tspan class="slabel">AUTHORITY  </tspan><tspan class="sitem">draft &#8594; comment &#8594; PR &#8594; merge &#8594; deploy</tspan></text>
-  <text x="9.5" y="123"><tspan class="slabel">ISOLATION  </tspan><tspan class="sitem">sandbox &#183; rollback</tspan></text>
+  <text x="9.5" y="113"><tspan class="slabel">SCOPE  </tspan><tspan class="sitem">read/write &#183; allowed &amp; forbidden tools &#183; network</tspan></text>
+  <text x="9.5" y="116.5"><tspan class="slabel">AUTHORITY  </tspan><tspan class="sitem">draft &#8594; comment &#8594; PR &#8594; merge &#8594; deploy</tspan></text>
+  <text x="9.5" y="120"><tspan class="slabel">ISOLATION  </tspan><tspan class="sitem">sandbox &#183; rollback</tspan></text>
+  <text x="9.5" y="123.5"><tspan class="slabel">ENFORCE  </tspan><tspan class="sitem">a wall it can&#8217;t route around, not a rule it can edit</tspan></text>
   <!-- icon: wrench -->
   <g class="icon" transform="translate(87.8,98)">
     <circle cx="-0.9" cy="-0.9" r="1.9" stroke-dasharray="9 2.9" transform="rotate(-90 -0.9 -0.9)"/>
@@ -99,9 +101,11 @@
   <!-- ===== [5] STATE ===== -->
   <text x="9.5" y="133.833"><tspan class="fnum">[5] </tspan><tspan class="fname">State</tspan></text>
   <text x="9.5" y="138.8" class="fq">What persists between runs, and who may write it?</text>
-  <text x="9.5" y="144"><tspan class="slabel">HOLDS  </tspan><tspan class="sitem">cursor &#183; run/work memory &#183; failure memory</tspan></text>
-  <text x="9.5" y="147.5" class="sitem">&#183; human decisions &#183; audit log</text>
-  <text x="9.5" y="152"><tspan class="slabel">WRITE RULES  </tspan><tspan class="sitem">append-only &#183; agent-writable &#183; system-only</tspan></text>
+  <text x="9.5" y="143.5"><tspan class="slabel">HOLDS  </tspan><tspan class="sitem">cursor &#183; run/work memory &#183; failure memory</tspan></text>
+  <text x="9.5" y="147" class="sitem">&#183; human decisions &#183; audit log</text>
+  <text x="9.5" y="151"><tspan class="slabel">WRITE RULES  </tspan><tspan class="sitem">append-only &#183; agent-writable &#183; system-only</tspan></text>
+  <text x="9.5" y="155.5"><tspan class="slabel">STILL IN HEADS  </tspan><tspan class="sitem">unwritten rules, edge cases, decisions</tspan></text>
+  <text x="9.5" y="159" class="sitem">&#8230; not state until the loop can read them</text>
   <!-- icon: database -->
   <g class="icon" transform="translate(88.5,133.5)">
     <ellipse cx="0" cy="-2.2" rx="2.6" ry="1"/>
@@ -114,6 +118,7 @@
   <text x="100.5" y="72.5" class="gq"><tspan x="100.5">What outcome does the whole loop exist to produce,</tspan><tspan x="100.5" dy="4.2">and how is done checked?</tspan></text>
   <text x="100.5" y="84" class="gsub"><tspan x="100.5">Write it as a check something other than you can run.</tspan><tspan x="100.5" dy="3.8">Everything serves this &#8230; define it first.</tspan></text>
   <text x="100.5" y="95.5" class="sitem">The check also bounds reuse: trusted on an unseen case only as far as it verifies.</text>
+  <text x="100.5" y="99.2" class="sitem">It sits outside the run: nothing grades its own work honestly.</text>
   <!-- the run orbits the goal -->
   <g>
     <circle class="orbit" cx="148.5" cy="127" r="24"/>
@@ -144,6 +149,7 @@
   <text x="204.5" y="69.5" class="fq">When must the loop stop, no matter what it thinks?</text>
   <text x="204.5" y="75"><tspan class="slabel">HARD STOPS  </tspan><tspan class="sitem">cost budget / run &amp; day &#183; max iterations</tspan></text>
   <text x="204.5" y="79" class="sitem">&#183; token-velocity breaker &#183; no-progress detection</text>
+  <text x="204.5" y="84"><tspan class="slabel">OUT OF REACH  </tspan><tspan class="sitem">counter and kill switch the run can&#8217;t raise or edit</tspan></text>
   <!-- icon: stop octagon -->
   <g class="icon" transform="translate(284,63.5)">
     <polygon points="1.3,-3.14 3.14,-1.3 3.14,1.3 1.3,3.14 -1.3,3.14 -3.14,1.3 -3.14,-1.3 -1.3,-3.14"/>
@@ -155,6 +161,8 @@
   <text x="204.5" y="104.2" class="fq">After each result, which move is allowed?</text>
   <text x="204.5" y="110"><tspan class="slabel">MOVES  </tspan><tspan class="sitem">continue &#183; retry &#183; repair &#183; escalate &#183; pause</tspan></text>
   <text x="204.5" y="113.5" class="sitem">&#183; stop done &#183; stop failed &#183; roll back &#183; ship</text>
+  <text x="204.5" y="118.5"><tspan class="slabel">CARRY THE VERDICT  </tspan><tspan class="sitem">a retry with nothing new is a re-roll</tspan></text>
+  <text x="204.5" y="122.5"><tspan class="slabel">SAME WALL TWICE  </tspan><tspan class="sitem">harness work, not a longer prompt</tspan></text>
   <!-- icon: decision fork -->
   <g class="icon" transform="translate(284,98.5)">
     <path d="M -3.2 0 H -0.4 M -0.4 0 L 2.4 -2.1 M -0.4 0 L 2.4 2.1"/>
@@ -168,6 +176,7 @@
   <text x="204.5" y="144"><tspan class="slabel">CHOOSE LAST  </tspan><tspan class="sitem">the swappable engine, expect to change it</tspan></text>
   <text x="204.5" y="149"><tspan class="slabel">SWAP  </tspan><tspan class="sitem">model &amp; tier &#183; prompt &#183; single vs multi-agent</tspan></text>
   <text x="204.5" y="152.5" class="sitem">&#183; tools &#183; inner reasoning loop</text>
+  <text x="204.5" y="157.5"><tspan class="slabel">ON A SWAP  </tspan><tspan class="sitem">strip the crutches, keep the judgment</tspan></text>
   <!-- icon: chip -->
   <g class="icon" transform="translate(284,133.5)">
     <rect x="-2.2" y="-2.2" width="4.4" height="4.4"/>
@@ -179,7 +188,7 @@
   <text x="9.5" y="169.5"><tspan class="fnum">[8] </tspan><tspan class="fname">Observability</tspan></text>
   <text x="9.5" y="175" class="fq">Can you reconstruct any run after the fact?</text>
   <text x="9.5" y="180"><tspan class="slabel">TRACE  </tspan><tspan class="sitem">trigger &#183; unit of work &#183; tools called &#183; things touched &#183; gate results &#183; control decisions &#183; cost &#183; approvals &#183; final status</tspan></text>
-  <text x="9.5" y="184"><tspan class="slabel">METRICS  </tspan><tspan class="sitem">success rate &#183; retries &#183; escalations &#183; cost per run   </tspan><tspan class="slabel">ALERTS  </tspan><tspan class="sitem">repeated failure &#183; budget exceeded &#183; policy violation</tspan></text>
+  <text x="9.5" y="184"><tspan class="slabel">METRICS  </tspan><tspan class="sitem">success rate &#183; retries &#183; escalations &#183; cost per run   </tspan><tspan class="slabel">ALERTS  </tspan><tspan class="sitem">repeated failure &#183; budget exceeded &#183; policy violation &#183; gate drift</tspan></text>
   <!-- icon: eye -->
   <g class="icon" transform="translate(281,169)">
     <path d="M -3.4 0 Q 0 -2.7 3.4 0 Q 0 2.7 -3.4 0 Z"/>

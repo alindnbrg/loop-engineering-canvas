@@ -26,7 +26,7 @@ Keep a JVM project's dependencies current without hand-migrating every breaking 
 
 ### [1] Goal
 
-Done = the upgraded project compiles and `mvn verify` is green (the full test suite passes). Deterministic, no judgment call, and everything else serves it. The recipe either gets the build to green or it doesn't … the goal is the compiler and the tests, not anyone's opinion. The build output is also the feedback the model refines against. Because that check is deterministic, a recipe proven green here can be trusted on the next module with no one re-reading the diff … the gate is what lets one recipe travel across the estate.
+Done = the upgraded project compiles and `mvn verify` is green (the full test suite passes). Deterministic, no judgment call, and everything else serves it. The recipe either gets the build to green or it doesn't … the goal is the compiler and the tests, not anyone's opinion. The check also sits outside anything the loop can weaken: CI config is off-limits in [4], and a recipe may migrate test code (a major bump renames test APIs too) but never shrink the suite … a green build with fewer tests than the baseline is rejected as out of scope. So the loop can pass the gate only by fixing the code. The build output is also the feedback the model refines against. Because that check is deterministic, a recipe proven green here can be trusted on the next module with no one re-reading the diff … the gate is what lets one recipe travel across the estate. What green does not say is whether the major version was worth adopting; that call stays in [2], upstream of the loop.
 
 ```python
 from dataclasses import dataclass
@@ -50,7 +50,7 @@ Upgrading a framework or library (Spring Boot 2→3, a major Jackson bump) renam
 
 ### [3] Trigger
 
-Nightly cron plus an advisory webhook. One unit of work = one dependency at one target version. Per-dependency lock so the same one isn't upgraded twice at once; independent upgrades run in parallel.
+Nightly cron plus an advisory webhook. One unit of work = one dependency at one target version. Per-dependency lock so the same one isn't upgraded twice at once; independent upgrades run in parallel. How wide that parallelism usefully goes isn't set by build capacity but by [4]'s authority cap: every green run becomes a PR someone merges, so a night that opens more PRs than the team reviews just moves the queue.
 
 ```python
 import subprocess
@@ -69,9 +69,9 @@ def units_of_work(state) -> list[dict]:
 
 ### [4] Actions
 
-The loop acts through OpenRewrite, not freehand edits. It may edit the recipe file (`rewrite.yml`), run the active recipes (`mvn rewrite:run`), build and test (`mvn verify`), and open a PR. It may **not** hand-edit source beyond what a recipe produces, merge, deploy, or change CI. Authority caps at *open PR*; a human merges.
+The loop acts through OpenRewrite, not freehand edits. It may edit the recipe file (`rewrite.yml`), run the active recipes (`mvn rewrite:run`), build and test (`mvn verify`), and open a PR. It may **not** hand-edit source beyond what a recipe produces, delete or disable tests, merge, deploy, or change CI. Authority caps at *open PR*; a human merges.
 
-Each run happens in a **fresh git worktree**: a dependency bump plus recipe-generated changes, isolated from your real checkout. The scope boundary is enforced in code, not asked for in the prompt.
+Each run happens in a **fresh git worktree**: a dependency bump plus recipe-generated changes, isolated from your real checkout. The scope boundary is enforced in code, not asked for in the prompt … `rewrite.yml` is the one file the loop authors, and the check that judges it is one a recipe may carry forward but never weaken. Asking for the same restraint in the system prompt would leave a rule the run honors until the night it doesn't.
 
 ```python
 RECIPE_FILE = "rewrite.yml"            # the only thing the loop authors
@@ -86,6 +86,8 @@ def assert_in_scope(changed: list[str]) -> None:
     stray = [p for p in changed if not allowed(p)]   # build files, rewrite.yml, recipe-touched src
     if stray:
         raise PermissionError(f"out-of-scope changes: {stray}")
+    if tests_collected() < baseline_tests():          # recipes migrate tests; they never shrink the suite
+        raise PermissionError("suite shrank: the gate may be migrated, not weakened")
 ```
 
 ### [5] State
@@ -125,6 +127,8 @@ The hard stops, set before the first runaway. A recipe that almost-but-never con
 - **max recipe refinements** ≫ the iteration cap. A few tries, then escalate.
 - **no-progress / circuit breaker** ≫ if two refinements leave the *same* compile errors, the model is stuck … stop instead of burning tries.
 
+All three are counted by the harness in [7], outside the model's reach: nothing in the prompt can buy another try or raise the ceiling.
+
 ```python
 MAX_REFINES = 3              # recipe refinements before escalating
 PER_RUN_TOKENS = 200_000     # hard spend ceiling for one (dependency, version)
@@ -148,6 +152,8 @@ After each `mvn verify`:
 - **stuck or capped** → record `failed` and **escalate** with the residual errors.
 - **over budget** → stop.
 - never auto-merge.
+
+A refine always carries the build output with it; re-sending the same recipe with the same errors would be a re-roll at full price. When the same breakage recurs across dependencies, the fix lands in the shared recipe library in [5], where the next run picks it up before any model call, rather than in a longer prompt.
 
 ```python
 def run_unit(unit, state, budget, now) -> str:   # MAX_REFINES, no_progress, Budget from [6]
@@ -174,7 +180,7 @@ def run_unit(unit, state, budget, now) -> str:   # MAX_REFINES, no_progress, Bud
 
 ### [8] Observability
 
-Per run: the dependency/version, the recipe and each refinement, compile + test results, iterations, cost, and the PR link or escalation. Metrics: PR-open rate, share that converged on a known recipe with no model call, refinements per upgrade, escalation rate, cost per upgrade. Alerts: a dependency failing N nights running, budget exceeded, any out-of-scope write (the `PermissionError` above).
+Per run: the dependency/version, the recipe and each refinement, compile + test results, iterations, cost, and the PR link or escalation. Metrics: PR-open rate, share that converged on a known recipe with no model call, refinements per upgrade, escalation rate, cost per upgrade. Track the gate as well as the output: test and skip counts per green build, so a suite quietly shrinking shows up as what it is … a weakening check, not a rising PR-open rate. Alerts: a dependency failing N nights running, budget exceeded, any out-of-scope write (the `PermissionError` above), test count dropping on a green run.
 
 ```python
 import logging, collections
@@ -200,6 +206,8 @@ def check_alerts():
 ### [9] Model & Prompt
 
 The model never migrates code by hand. It reads the build failure and writes or refines an **OpenRewrite recipe** … a deterministic rule that does the migration when re-run. OpenRewrite carries it out across the whole codebase; the model only adjusts the rule. So the model stays small and swappable: a single mid-tier model is plenty, because the recipe and the compiler are the source of truth, not the model's cleverness. Swap it cheaper or stronger without touching the rest of the canvas.
+
+On a swap, the two halves of the harness age differently. The refine ladder in [7] and the error-tail trimming that keeps failures inside a context window only ever compensated for what a weaker model couldn't do, and a stronger one earns them back … `MAX_REFINES` should fall. The gate, the scope check, and the recipe library encode targets no model can infer from the code, and they stay put.
 
 Wire the model behind one adapter so the rest of the loop is model-agnostic (swap it freely). The system prompt pins the job and the output format; the user message hands over the current recipe and the build errors; a cheap parse guards the result before the build re-checks it for real.
 

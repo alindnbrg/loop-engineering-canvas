@@ -28,7 +28,7 @@ Translate a COBOL estate to Java, one program at a time, without hand-verifying 
 
 ### [1] Goal
 
-Done = the candidate Java compiles and reproduces the recorded behavior of the COBOL program **byte-equal** (after canonicalizing incidentals like timestamps and padding) on every case in its characterization corpus … then holds parity in a shadow run against live traffic before a human cuts over. Two stages, both deterministic: offline replay proves equivalence on everything recorded, online shadowing catches what recording missed. Correctness here means *behaves like the original*, not *is right* … characterization tests are change detectors, and for a system whose spec is its behavior, that is exactly the check you want. The corpus **is** the gate, so the gate is only as strong as the corpus: the loop can be trusted on the next program only as far as its recorded cases reach, which is why eligibility is checked before anything else and why the corpus has its own write rules in [5].
+Done = the candidate Java compiles and reproduces the recorded behavior of the COBOL program **byte-equal** (after canonicalizing incidentals like timestamps and padding) on every case in its characterization corpus … then holds parity in a shadow run against live traffic before a human cuts over. Two stages, both deterministic: offline replay proves equivalence on everything recorded, online shadowing catches what recording missed. Neither stage is reachable from inside the run … the corpus is system-only in [5] and the shadow comparison happens in the deployment path, so the only way to pass is to translate correctly. Correctness here means *behaves like the original*, not *is right* … characterization tests are change detectors, and for a system whose spec is its behavior, that is exactly the check you want. It says nothing about whether a rule the COBOL enforces still *should* be enforced, which is why a divergence goes to a human to rule on rather than to the model to fix. The corpus **is** the gate, so the gate is only as strong as the corpus: the loop can be trusted on the next program only as far as its recorded cases reach, which is why eligibility is checked before anything else and why the corpus has its own write rules in [5].
 
 ```python
 from dataclasses import dataclass
@@ -56,7 +56,7 @@ Thousands of COBOL programs, each carrying decades of undocumented business rule
 
 ### [3] Trigger
 
-The estate is the order book, drained in call-graph order … leaf programs first, so a program's dependencies are already migrated (or stubbed) when its turn comes. One unit of work = one program against one frozen snapshot of its corpus. Per-program lock; unrelated programs translate in parallel.
+The estate is the order book, drained in call-graph order … leaf programs first, so a program's dependencies are already migrated (or stubbed) when its turn comes. One unit of work = one program against one frozen snapshot of its corpus. Per-program lock; unrelated programs translate in parallel. Translation throughput is never the estate's constraint: every green program waits on a `SHADOW_PARITY_DAYS` window and then on a human throwing the switch, so the queue in front of cutover, not the queue in front of the model, sets how fast the estate actually moves.
 
 ```python
 def order_book(estate, state) -> list:
@@ -67,7 +67,7 @@ def order_book(estate, state) -> list:
 
 ### [4] Actions
 
-The loop may write Java in a **fresh worktree**, compile it, replay the corpus, open a PR, and deploy a green candidate to a **shadow** environment that mirrors production traffic read-only. It may **not** touch the COBOL source, write to the corpus (recorded cases are evidence … an agent that can edit the evidence can fake the verdict), merge, or cut over. Authority caps at *open PR plus shadow deploy*; a human owns the switch.
+The loop may write Java in a **fresh worktree**, compile it, replay the corpus, open a PR, and deploy a green candidate to a **shadow** environment that mirrors production traffic read-only. It may **not** touch the COBOL source, write to the corpus (recorded cases are evidence … an agent that can edit the evidence can fake the verdict), merge, or cut over. Authority caps at *open PR plus shadow deploy*; a human owns the switch. Each of those is a wall rather than a written rule, and the corpus is the one that matters most: a prompt saying "don't edit the recorded cases" holds until the run where deleting one diverging case is the cheapest path to green. `assert caller_is_recorder()` in [5] is why that path doesn't exist, and the zero-agent-writes alert in [8] is the proof it stayed shut.
 
 ```python
 def assert_in_scope(changed: list[str]) -> None:
@@ -84,6 +84,8 @@ def shadow_deploy(program, candidate) -> None:
 ### [5] State
 
 Per-program status and corpus snapshot, the divergence history, and an **idiom library**: the translation patterns that made earlier programs green (COMP-3 to `BigDecimal`, `REDEFINES` to explicit views, EBCDIC collation quirks). That library is the loop's compounding asset … later programs hit fewer refines because the counterexamples of earlier ones already taught the recurring idioms. Write rules are strict: the corpus is **system-only**, recorded from production instrumentation; the agent writes translation outcomes; the audit log is append-only.
+
+What is *not* yet state is the real starting cost of this loop. Decades of business rules sit in the COBOL's behavior, in retired developers' heads, and in change tickets nobody kept, and only the part reachable as recorded production cases counts here. That is the whole reason eligibility in [6] is a coverage floor and not a confidence score: a thin corpus isn't a weak gate to compensate for elsewhere, it is missing state, and recording more cases is the only fix.
 
 ```python
 class State:
@@ -108,6 +110,8 @@ class State:
 - **budget per program and per day** ≫ estates are large; spend where programs are converging.
 - **shadow divergence freeze** ≫ any divergence during shadowing freezes that program's cutover eligibility until a human rules on it.
 
+The coverage floor is the only stop here that fires on the *gate's* weakness rather than on the loop's behavior, and it runs inside `gate()` ahead of the compiler, where no draft can argue past it. The rest are the harness's counters: a program cannot buy a fifth refine or shorten its own parity window.
+
 ```python
 MIN_COVERAGE = 0.8          # of COBOL branches exercised by recorded cases
 MAX_REFINES = 4
@@ -123,8 +127,10 @@ def no_progress(prev_diverging: set, diverging: set) -> bool:
 - **green** → open PR, record the idioms that worked, enter shadow.
 - **shadow parity for the window** → mark cutover-eligible; a human throws the switch.
 - **shadow divergence** → freeze, escalate with the live counterexample … it becomes a new recorded case (via the system recorder, never the agent).
-- **red** → hand the divergent cases to the model, refine, within the caps.
+- **red** → hand the divergent cases to the model, refine, within the caps. The counterexamples ride along every time; a refine without them is a re-roll on the same program.
 - **stuck or capped** → escalate with the residual divergences.
+
+When the same divergence class recurs across programs … packed-decimal rounding, collation order … the durable fix is a new entry in the idiom library in [5], which every later program picks up before its first model call. A recurring divergence is idiom-library work, not prompt work.
 
 ```python
 def run_unit(unit, state, budget) -> str:
@@ -153,7 +159,7 @@ def run_unit(unit, state, budget) -> str:
 
 ### [8] Observability
 
-Per run: the program, corpus revision and coverage, cases replayed, each divergence (case, expected, got), refines, cost, and the PR or escalation. Estate-level: burn-down of programs by status, refines per program (should fall as the idiom library grows), shadow-parity days, and the number a dashboard must show as zero … agent writes to the corpus. Alerts: shadow divergence, coverage regression in a corpus, budget exceeded, any out-of-scope write.
+Per run: the program, corpus revision and coverage, cases replayed, each divergence (case, expected, got), refines, cost, and the PR or escalation. Estate-level: burn-down of programs by status, refines per program (should fall as the idiom library grows), shadow-parity days, and the number a dashboard must show as zero … agent writes to the corpus. Watch the gate's strength alongside the burn-down: coverage per program at the moment it passed, and how many shadow divergences landed on programs the replay had called green. Rising shadow divergences on green programs means the corpus is vouching for less than it appears to, which no green replay rate will reveal on its own. Alerts: shadow divergence, coverage regression in a corpus, budget exceeded, any out-of-scope write.
 
 ```python
 def trace(unit, result, decision, cost):
@@ -174,6 +180,8 @@ def check_alerts():
 ### [9] Model & Prompt
 
 The model translates one COBOL program to Java and refines against **concrete counterexamples** … input, expected output, actual output … never against a reviewer's opinion. It receives the program, the idiom library from [5], and on a refine the diverging cases; it returns Java only. The replay harness is the source of truth, so the model stays mid-tier and swappable; a stronger model just converges in fewer refines.
+
+That is the honest scope of a model upgrade here: `MAX_REFINES` drops, and the gnarliest programs stop being the ones that exhaust their refines and escalate. Everything that makes this loop trustworthy … the corpus, the coverage floor, the system-only write rule, the shadow window, the human cutover … encodes what the estate demands rather than what the model lacks, and none of it is earned back by a better engine.
 
 ```python
 SYSTEM = """You translate one COBOL program to Java. Behavioral equivalence is the only

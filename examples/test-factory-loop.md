@@ -26,7 +26,7 @@ Backfill a test suite onto a legacy codebase without a human writing … or revi
 
 ### [1] Goal
 
-Done for one unit of work: the generated test **kills its target mutant** (fails with the fault applied), passes on HEAD, passes N reruns, and the whole suite stays green. Every check is binary and machine-run. "The test passes" alone proves nothing … a test that can't fail is dead weight; the kill is the proof of value. Done for the codebase: mutation score per module, trending up. Per draft the gate runs the new test and the module's tests; the whole suite runs once, guarding the night's merge batch … a per-draft full-suite run doesn't scale to a legacy suite. One honest limit: a kill proves the test can *detect* the fault, not that HEAD's behavior is *correct*. On legacy code this is characterization testing … a live bug gets pinned as expected behavior, with a green gate. The fault-class choice in [2] and the sampled audit in [8] are the mitigations, not the gate.
+Done for one unit of work: the generated test **kills its target mutant** (fails with the fault applied), passes on HEAD, passes N reruns, and the whole suite stays green. Every check is binary and machine-run. "The test passes" alone proves nothing … a test that can't fail is dead weight; the kill is the proof of value. Done for the codebase: mutation score per module, trending up. The fault is injected by the harness and the verdict is computed by the harness; the model sees neither the mutant application nor the pass/fail logic, so a draft can only earn a kill, never award itself one. Per draft the gate runs the new test and the module's tests; the whole suite runs once, guarding the night's merge batch … a per-draft full-suite run doesn't scale to a legacy suite. One honest limit: a kill proves the test can *detect* the fault, not that HEAD's behavior is *correct*. On legacy code this is characterization testing … a live bug gets pinned as expected behavior, with a green gate. The fault-class choice in [2] and the sampled audit in [8] are the mitigations, not the gate.
 
 ```python
 from dataclasses import dataclass
@@ -61,7 +61,7 @@ Anyone handed "get this legacy module to 80% coverage" knows how it goes: the ti
 
 ### [3] Trigger
 
-The nightly mutation sweep is the order book. The engine (mutmut, PIT, Stryker) mutates target modules and runs the existing suite; every mutant that survives marks a hole … one work order. Merges trigger an incremental sweep over changed files only, because full-repo mutation runs are expensive; a sampled backlog drains the rest over time. Parallel across modules, one lock per module so two units never write the same test file.
+The nightly mutation sweep is the order book. The engine (mutmut, PIT, Stryker) mutates target modules and runs the existing suite; every mutant that survives marks a hole … one work order. Merges trigger an incremental sweep over changed files only, because full-repo mutation runs are expensive; a sampled backlog drains the rest over time. Parallel across modules, one lock per module so two units never write the same test file. Nothing about that parallelism is capped by review capacity, because merge-on-green means no per-test human check exists to become the bottleneck … the only human read is the sampled audit in [8], whose cost holds flat however many tests the night produces. That is the whole economic point of the dark factory, and it is affordable only because the gate is deterministic. On the ramp-up [4] recommends, authority still at open-PR, that ceiling is back: the reviewer queue bounds the sweep until merge-on-green is earned.
 
 ```python
 def order_book(state) -> list:
@@ -72,7 +72,7 @@ def order_book(state) -> list:
 
 ### [4] Actions
 
-The loop may write **test files only**, run the suite and the mutation engine in a fresh worktree, and merge on a green gate. That last authority is the dark-factory step … past open-PR, straight to merge … and it is defensible only because the write scope is enforced in code and the gate is deterministic. No human reviews an individual test; the gate is the reviewer. A stray write to production code is a `PermissionError`, not a judgment call. Worth naming: Meta stopped one step short … ACH's kill-verified tests still went to engineers, who accepted 73% of them. Merge-on-green is the lights-out endgame; start at open-PR and raise authority once the audit sample in [8] stays clean.
+The loop may write **test files only**, run the suite and the mutation engine in a fresh worktree, and merge on a green gate. That last authority is the dark-factory step … past open-PR, straight to merge … and it is defensible only because the write scope is enforced in code and the gate is deterministic. No human reviews an individual test; the gate is the reviewer. A stray write to production code is a `PermissionError`, not a judgment call … the scope is a wall, not an instruction. The distinction carries the whole authority claim: "only touch test files" in a system prompt is a rule a confident run can talk itself past, and at merge-on-green there is no human downstream to catch it. Note what's on the wall side here: the production code, the mutation engine, and the gate logic. If the loop could edit any of the three, a green merge would prove nothing. Worth naming: Meta stopped one step short … ACH's kill-verified tests still went to engineers, who accepted 73% of them. Merge-on-green is the lights-out endgame; start at open-PR and raise authority once the audit sample in [8] stays clean.
 
 ```python
 TEST_DIRS = ("tests/",)
@@ -116,6 +116,8 @@ class State:
 - **budget per module, and per sweep** ≫ a module ceiling so one pathological module can't starve the night; a sweep ceiling as the backstop. The backlog is patient.
 - **suite-runtime cap** ≫ the factory must not bloat CI. A slow test taxes every future run; the gate rejects it like a failed kill.
 
+The counters live in the harness and the ledger, not in the run: a draft can't spend past `MODULE_TOKENS` by asking, and a parked mutant stays parked until a human or a model swap releases it.
+
 ```python
 MAX_TRIES     = 3           # drafts per mutant, then park
 PER_TEST_MS   = 500         # per-test runtime cap, enforced in the gate [1]
@@ -136,6 +138,8 @@ After each gate:
 - **passes but no kill** → **discard** … the anti-tautology move. A test that proves nothing never ships, no matter how plausible it reads.
 - **red on HEAD / flaky / breaks the module's tests / too slow** → discard, redraft with the verdict as feedback.
 - **tries exhausted** → park the mutant. Parked mutants are signal, not noise: often equivalent mutants or dead, unreachable code. A sampled queue goes to a human (Meta layers an LLM equivalence detector on top; the sampled queue is the lean version). Parking isn't permanent: a model swap [9] or a human triage releases the mutant for another round.
+
+Every redraft carries the gate verdict with it (`mutant survived`, `flaky`, `too slow`), because a redraft on the same prompt is a re-roll that lands in the same place. When the same verdict recurs across many mutants … a whole operator class surviving, say … the answer is a harness change, a different operator set or the fixture the drafts keep missing, not more tries.
 
 ```python
 def run_unit(mutant, state, budget) -> str:    # budget = the module's Budget(MODULE_TOKENS) [6]
@@ -158,7 +162,7 @@ def run_unit(mutant, state, budget) -> str:    # budget = the module's Budget(MO
 
 ### [8] Observability
 
-Per unit: the mutant diff, each draft, gate verdicts, the decision, cost. Metrics: mutation score per module over time (the factory's output metric), kill rate per draft, discard rate, flake rate of merged tests (should be ~0), cost per kill. Alerts: kill rate collapsing (a model or harness regression), suite runtime growth, any out-of-scope write. Humans read the dashboard and audit a random sample of merged tests … never every test.
+Per unit: the mutant diff, each draft, gate verdicts, the decision, cost. Metrics: mutation score per module over time (the factory's output metric), kill rate per draft, discard rate, flake rate of merged tests (should be ~0), cost per kill. Alerts: kill rate collapsing (a model or harness regression), suite runtime growth, any out-of-scope write. Humans read the dashboard and audit a random sample of merged tests … never every test. That sample is aimed at the gate, not the tests: a kill rate climbing toward 100% is as likely to mean the operator set has gone weak (mutants too easy to catch) as that the drafts got better, and mutation score is the one metric a factory paid to raise it can raise while proving less. Read it beside the audit, never alone.
 
 ```python
 import logging, collections
@@ -183,6 +187,8 @@ def check_alerts():
 ### [9] Model & Prompt
 
 The model never picks what to test (the sweep does), never judges test quality (the gate does), never touches production code (scope does). Its whole job: given the source and one mutant diff, return one test that passes on the original and fails on the mutant. A narrow, mechanically checked task … a mid-tier model is plenty, and swapping it changes nothing else on the canvas. On a redraft it gets the gate verdict, nothing more.
+
+A stronger model buys back exactly one thing here: `MAX_TRIES`, which exists only because weaker drafts need attempts. Nothing else on the canvas moves. The scope wall, the verified-kill gate, and the per-test runtime cap encode what the factory is *for*, and no model closes that gap by getting better.
 
 ```python
 MODEL = "your-mid-tier-model"        # the gate is the source of truth; small is fine
